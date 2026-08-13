@@ -15,6 +15,18 @@
 - **Camera = the world point at screen centre** — world translated by `screenCentre - cam`, not `-cam`; fixed the player rendering at screen top-left.
 - Cam starts at `(0,0)`, so frame 1 already has the player dead-centre with no jump.
 
+### Update 1.5 — sliding rectangle collision (`src/lib.rs`, `js/main.js`)
+- **Push-out resolve, not reject** — `step_player` moves first, then un-overlaps along each object's contact normal (rect-vs-circle via the closest-point clamp trick). 3 resolve passes settle corners; sliding emerges naturally — the freeze+undo jam is gone.
+- **Rectangle hitbox matches the slender sprite** — `HITBOX_W`/`HITBOX_H` (0.60 / 0.88 × `size`, tunable constants) make horizontal vs vertical approaches feel identical, and you hug objects instead of bouncing off an invisible bubble.
+- **Flowers stay passable** (kind 2 skipped); velocity stays honest so camera lookahead still glides right.
+
+### Update 1.4 — infinite generated world (`src/lib.rs`, `js/main.js`)
+- **Chunks + deterministic derivation** — the world is a pure function of chunk coords: `generate_chunk(cx, cy)` hash-derives 6 objects/chunk from `SEED`; `sync_world(px, py)` refills the visible 3×3 ring around the player. Walk anywhere, come back — same world, no storage.
+- **Scratch buffer idiom** — `static SCRATCH: Mutex<[f32; MAX_FLOATS]>` overwritten every frame: zero allocations, zero copies, infinite world for the price of one fixed buffer. JS views it via `get_scratch_ptr()` + `scratch_f32_count()`.
+- **JS chunk cache** — sprites pooled per chunk in a `Map`, culled when they leave the ring; memory bounded to ~54 Graphics.
+- **Lessons** — ring width is `(2R+1)²` not `(2R)²` (buffer overflow → wasm `unreachable` panic); `array[array.length]` is *append*, not *fetch* (per-frame sprite leak that killed the browser — hotfixed with a per-frame slot counter).
+- Hand-placed `OBJECTS` retired.
+
 ### Update 1.3 — world objects: hand-placed scenery (`src/lib.rs`, `js/main.js`)
 - **Objects are data, just like the player** — flat f32 buffer, stride 4 (`[x, y, size, kind]`), zero-copy bridge via `get_objects_ptr()`. Rust owns *what* exists and *where*; `kind` is just a number (0=tree, 1=rock, 2=flower) and JS maps number → art.
 - **`object_count()` / `object_f32_count()`** — JS sizes its view and loop from Rust's own numbers; no magic constants on the JS side.

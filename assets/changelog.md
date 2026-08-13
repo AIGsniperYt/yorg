@@ -1,5 +1,15 @@
 # Changelog
 
+### UPDATE 13/8/2026 UPDATE 1.5
+
+#### Date: 13/8/2026
+- **changed: movement feels right** — you slide smoothly around trees and rocks instead of getting stuck, and your hitbox hugs your sprite so collisions are fair from every direction.
+
+### UPDATE 13/8/2026 UPDATE 1.4
+
+#### Date: 13/8/2026
+- **added: endless wilderness** — the land now generates forever as you walk, with trees, rocks and flowers in every direction.
+
 ### UPDATE 13/8/2026 UPDATE 1.3
 
 #### Date: 13/8/2026
