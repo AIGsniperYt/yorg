@@ -1,5 +1,10 @@
 # Changelog
 
+### UPDATE 13/8/2026 UPDATE 1.6
+
+#### Date: 13/8/2026
+- **changed: the wilds are evenly spread** — scenery now sits in tidy, non-overlapping arrangements as you wander.
+
 ### UPDATE 13/8/2026 UPDATE 1.5
 
 #### Date: 13/8/2026

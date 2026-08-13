@@ -15,6 +15,10 @@
 - **Camera = the world point at screen centre** — world translated by `screenCentre - cam`, not `-cam`; fixed the player rendering at screen top-left.
 - Cam starts at `(0,0)`, so frame 1 already has the player dead-centre with no jump.
 
+### Update 1.6 — generation: cell-grid placement (`src/lib.rs`)
+- **Cell-grid approach** — the chunk is a 3×2 grid; each of the 6 objects owns one cell and jitters only inside it, biased toward a per-chunk clump centre with themed kinds (forest / rocky / mixed chunks). **Overlap is impossible by construction.**
+- **The issue we face** — that guarantee has a visible cost: spacing reads as an obvious grid, which feels flat next to pure-random's organic-but-overlapping scatter. **Poisson-disc sampling** is the named upgrade path: organic spread *with* a minimum-distance guarantee and no grid look.
+
 ### Update 1.5 — sliding rectangle collision (`src/lib.rs`, `js/main.js`)
 - **Push-out resolve, not reject** — `step_player` moves first, then un-overlaps along each object's contact normal (rect-vs-circle via the closest-point clamp trick). 3 resolve passes settle corners; sliding emerges naturally — the freeze+undo jam is gone.
 - **Rectangle hitbox matches the slender sprite** — `HITBOX_W`/`HITBOX_H` (0.60 / 0.88 × `size`, tunable constants) make horizontal vs vertical approaches feel identical, and you hug objects instead of bouncing off an invisible bubble.

@@ -200,17 +200,63 @@ fn rand01(cx: i32, cy: i32, slot: usize) -> f32 {
 
 //   PURE function - what SHOULD exist in this chunk (the canonical world)
 fn generate_chunk(cx: i32, cy: i32, out: &mut [f32]) -> usize {
+    // the chunk is a 3x2 grid of CELLS - each object owns ONE cell and is
+    // only allowed to jitter INSIDE it. that's the overlap fix: two objects
+    // can never land on the same spot because they never leave their own box
+    const GRID_W: usize = 3;
+    const GRID_H: usize = 2;
+    let cell_w = CHUNK_SIZE / GRID_W as f32; // 341px wide per cell
+    let cell_h = CHUNK_SIZE / GRID_H as f32; // 512px tall per cell
+
+    // a deterministic "centre of gravity" for this chunk (slots 900/901) -
+    // objects lean toward it, so chunks get loose natural clumps instead of
+    // boring uniform spacing. still 100% deterministic - same chunk, same clump
+    let ccx = rand01(cx, cy, 900);
+    let ccy = rand01(cx, cy, 901);
+
+    // the chunk's THEME (slot 902): some chunks are forests, some rocky,
+    // some mixed - gives the land personality instead of every chunk = same
+    let theme = rand01(cx, cy, 902);
+
     let mut n = 0;
     for i in 0..OBJ_PER_CHUNK {
         let s = i * STRIDE;
-        // keep objects off chunk borders so edges don't look stacked:
-        let fx = 0.1 + 0.8 * rand01(cx, cy, s + 0);
-        let fy = 0.1 + 0.8 * rand01(cx, cy, s + 1);
-        out[s + 0] = cx as f32 * CHUNK_SIZE + fx * CHUNK_SIZE;
-        out[s + 1] = cy as f32 * CHUNK_SIZE + fy * CHUNK_SIZE;
+        let col = i % GRID_W; // which column this object owns
+        let row = i / GRID_W; // which row
+
+        // this cell's centre as a fraction of the whole chunk (0..1)
+        let cell_cx = (col as f32 + 0.5) / GRID_W as f32;
+        let cell_cy = (row as f32 + 0.5) / GRID_H as f32;
+
+        // how far this cell sits from the clump centre, clamped so the jitter
+        // below can never push us OUT of our own cell (that's the guarantee)
+        let bias_x = (ccx - cell_cx).clamp(-0.3, 0.3);
+        let bias_y = (ccy - cell_cy).clamp(-0.3, 0.3);
+
+        // position fraction INSIDE our cell: 0.5 = dead centre, pulled toward
+        // the clump by at most 0.3 -> always stays in the safe 0.2..0.8 band,
+        // so we never touch a cell wall (and never a neighbour's object)
+        let fx = 0.5 + bias_x * rand01(cx, cy, s + 0);
+        let fy = 0.5 + bias_y * rand01(cx, cy, s + 1);
+
+        // turn the cell fraction into an absolute world position
+        out[s + 0] = cx as f32 * CHUNK_SIZE + (col as f32 + fx) * cell_w;
+        out[s + 1] = cy as f32 * CHUNK_SIZE + (row as f32 + fy) * cell_h;
+
+        // kind weighted by this chunk's theme - each roll is still its own
+        // deterministic hash, so nothing changes between visits
         let kind = rand01(cx, cy, s + 2);
-        out[s + 3] = if kind < 0.5 { 0.0 } else if kind < 0.8 { 1.0 } else { 2.0 };
-        out[s + 2] = match out[s + 3] as u8 { 0 => 36.0, 1 => 42.0, 2 => 14.0, _ => 30.0 };
+        let k = if theme < 0.35 {
+            if kind < 0.7 { 0 } else if kind < 0.9 { 2 } else { 1 } // forest-heavy
+        } else if theme < 0.7 {
+            if kind < 0.7 { 1 } else if kind < 0.9 { 2 } else { 0 } // rocky
+        } else {
+            if kind < 0.4 { 0 } else if kind < 0.8 { 1 } else { 2 } // mixed
+        };
+        out[s + 3] = k as f32;
+
+        // size owned by kind: tree 36, rock 42, flower 14
+        out[s + 2] = match k { 0 => 36.0, 1 => 42.0, 2 => 14.0, _ => 30.0 };
         n += STRIDE;
     }
     n
