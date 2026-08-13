@@ -1,0 +1,28 @@
+# Developer Changelog
+
+---
+
+## 2026-08-13
+
+### Update 1.1 — smart follow camera + velocity in the buffer (`src/lib.rs`, `js/main.js`, `assets/`)
+- **Player buffer is now 5 floats** — `[x, y, size, vx, vy]`. `step_player` stores real **measured** velocity (displacement / `dt`), so it is exactly 0 the moment input stops — the camera counts on that.
+- **`player_f32_count()` export** — JS builds its `Float32Array` from Rust's own count instead of a hardcoded magic number.
+- **Camera is pure presentation** — a `PIXI.Container` world translated by the camera. Time-corrected lerp (`1 - exp(-k·dt)`) on a target of `player + velocity × 0.35s`; lookahead collapses on stop, so the camera glides to rest *on* the player — no overshoot.
+- **Sprite** — `assets/player.png` (32×32 pixel art from equilibrium), `nearest` filter to stay crisp at 96px, size owned by Rust (`SIZE 48`).
+
+## 2026-08-13
+
+### Update 1 — the player lives in Rust (`src/lib.rs`, `js/main.js`, `index.html`, `Cargo.toml`)
+- **All player state lives on the bare-metal side** — `PLAYER: Mutex<[f32; 3]>` holds `[x, y, size]`; `init_player()` spawns, `step_player(dt, ax, ay)` integrates movement at `SPEED 240 px/s`. Rust is the powerhouse; JS is presentation only.
+- **Zero-copy bridge** — JS builds a one-time `Float32Array` over `get_memory().buffer` at `get_player_ptr()`; the render loop reads position directly every frame with no allocations and no boundary crossings. PixiJS 8.19.0 (pinned jsdelivr CDN) is the presentation layer.
+- **`memory` name collision (lesson learned)** — the wasm binary already exports its linear memory under the name `memory`, so a JS-facing export with that name makes wasm-bindgen fail with `duplicate export name`. The bridge export is `get_memory()`. `wasm-bindgen 0.2.127` also does not re-export `memory` on `--target web`; the explicit bridge fn is required.
+- **Unit contract** — `SPEED` is bare Rust with no sprite abstraction; the unit lives in the comment (`240.0 // px/s`).
+- **Asset** — `assets/player.png` (32×32 RGBA, borrowed from equilibrium) replaces the placeholder `PIXI.Graphics` circle; rendered as `PIXI.Sprite`, anchor-centred, scaled from the Rust `size` field.
+- **Validation** — verified headless in chromium (SwiftShader): wasm init, Pixi canvas, ticker running, zero console errors.
+
+### Scaffold — standing up the hybrid pipeline (`Cargo.toml`, `src/lib.rs`, `index.html`, `js/main.js`)
+- `wasm-pack build --target web --out-dir pkg` pipeline works end-to-end; `src/` for the Rust engine, `js/` for presentation, `pkg/` gitignored.
+- `Cargo.lock` untracked — pending decision (recommend committing for a cdylib crate).
+
+### Docs — architecture README (`README.md`)
+- Rewrote the architecture doc with clean markdown: backticked code spans, proper fenced blocks, no math-renderer-dependent syntax.

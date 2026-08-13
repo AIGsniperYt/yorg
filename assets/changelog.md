@@ -1,0 +1,15 @@
+# Changelog
+
+### UPDATE 13/8/2026 UPDATE 1.1
+
+#### Date: 13/8/2026
+- **added: the camera glides now** — the view smoothly follows you instead of snapping, and leans gently ahead in the direction you're moving. When you stop, it settles right back on you — no jitter, no overshoot.
+- **changed: you're bigger on screen** — the player is scaled up so they're easier to see, and they stay razor sharp (proper pixel-art rendering now).
+
+### UPDATE 13/8/2026 UPDATE 1
+
+#### Date: 13/8/2026
+- **added: you're in** — you spawn in the middle of an open, borderless world. There are no walls and no corners; the world is yours to roam.
+- **added: you can move** — steer with **WASD** or the **arrow keys**, in any direction, diagonals included. Movement speed is a brisk 240 pixels per second.
+- **changed: you now have a real sprite** — the little circle placeholder is gone, replaced with an actual player sprite.
+- **(under the hood) the engine is native** — your position and movement are computed in fast compiled code, and the game reads that state straight out of memory every single frame so the render loop never has to slow down or rebuild. That's the whole point of this project, and it's already live.
