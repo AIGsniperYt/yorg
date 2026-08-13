@@ -31,7 +31,9 @@ async function main() {
     });
     document.body.appendChild(app.canvas);
 
-    init_player(app.screen.width / 2, app.screen.height / 2);
+    // open world: player spawns at the world origin (0, 0);
+    // the camera owns making them appear on screen, never the data
+    init_player(0, 0);
 
     // player buffer layout from Rust: [x, y, size, vx, vy] = 5 floats
     const playerView = new Float32Array(get_memory().buffer, get_player_ptr(), player_f32_count());
@@ -48,7 +50,8 @@ async function main() {
     world.addChild(player);
     app.stage.addChild(world);
 
-    const cam = { x: playerView[0], y: playerView[1] };
+    // cam = the world coordinate currently at the CENTRE of the screen
+    const cam = { x: 0, y: 0 };
 
     app.ticker.add(() => {
         const dt = Math.min(app.ticker.deltaMS / 1000, 0.05);
@@ -68,7 +71,8 @@ async function main() {
         cam.x += (targetX - cam.x) * alpha;
         cam.y += (targetY - cam.y) * alpha;
 
-        world.position.set(-cam.x, -cam.y);
+        // screen position = world - cam, shifted so cam sits at screen centre
+        world.position.set(app.screen.width / 2 - cam.x, app.screen.height / 2 - cam.y);
     });
 }
 

@@ -10,6 +10,11 @@
 - **Camera is pure presentation** — a `PIXI.Container` world translated by the camera. Time-corrected lerp (`1 - exp(-k·dt)`) on a target of `player + velocity × 0.35s`; lookahead collapses on stop, so the camera glides to rest *on* the player — no overshoot.
 - **Sprite** — `assets/player.png` (32×32 pixel art from equilibrium), `nearest` filter to stay crisp at 96px, size owned by Rust (`SIZE 48`).
 
+### Update 1.2 — world vs screen separation (`js/main.js`)
+- **Spawn is world-relative** — `init_player(0, 0)`; the player data never knows a screen exists, the camera owns centering.
+- **Camera = the world point at screen centre** — world translated by `screenCentre - cam`, not `-cam`; fixed the player rendering at screen top-left.
+- Cam starts at `(0,0)`, so frame 1 already has the player dead-centre with no jump.
+
 ## 2026-08-13
 
 ### Update 1 — the player lives in Rust (`src/lib.rs`, `js/main.js`, `index.html`, `Cargo.toml`)

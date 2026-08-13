@@ -1,5 +1,10 @@
 # Changelog
 
+### UPDATE 13/8/2026 UPDATE 1.2
+
+#### Date: 13/8/2026
+- **fixed: you're properly centred now** — you sit dead-centre on screen and the world scrolls smoothly around you.
+
 ### UPDATE 13/8/2026 UPDATE 1.1
 
 #### Date: 13/8/2026
