@@ -15,6 +15,12 @@
 - **Camera = the world point at screen centre** — world translated by `screenCentre - cam`, not `-cam`; fixed the player rendering at screen top-left.
 - Cam starts at `(0,0)`, so frame 1 already has the player dead-centre with no jump.
 
+### Update 1.3 — world objects: hand-placed scenery (`src/lib.rs`, `js/main.js`)
+- **Objects are data, just like the player** — flat f32 buffer, stride 4 (`[x, y, size, kind]`), zero-copy bridge via `get_objects_ptr()`. Rust owns *what* exists and *where*; `kind` is just a number (0=tree, 1=rock, 2=flower) and JS maps number → art.
+- **`object_count()` / `object_f32_count()`** — JS sizes its view and loop from Rust's own numbers; no magic constants on the JS side.
+- **Presentation** — JS builds one `PIXI.Graphics` coloured-shape stub per object (green/grey/pink), positions from the buffer every frame; player renders on top.
+- **Cleanup** — answered "what does stride mean?" / "why tell JS the count?" in comments; removed the unused `OBJ_*` experiment constants.
+
 ## 2026-08-13
 
 ### Update 1 — the player lives in Rust (`src/lib.rs`, `js/main.js`, `index.html`, `Cargo.toml`)

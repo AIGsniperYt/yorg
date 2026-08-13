@@ -1,5 +1,10 @@
 # Changelog
 
+### UPDATE 13/8/2026 UPDATE 1.3
+
+#### Date: 13/8/2026
+- **added: the land is waking up** — trees, rocks, and flowers now dot the world around you.
+
 ### UPDATE 13/8/2026 UPDATE 1.2
 
 #### Date: 13/8/2026
