@@ -1,10 +1,4 @@
-import init, { version } from "../pkg/yorg.js";
-
-const PLAYER_F32_COUNT = 6;
-const PLAYER_SPEED = 240;
-const PLAYER_RADIUS = 14;
-
-const world = { x: 320, y: 240 };
+import init, { get_memory, init_player, step_player, get_player_ptr } from "../pkg/yorg.js";
 
 const keys = { up: false, down: false, left: false, right: false };
 
@@ -28,7 +22,6 @@ window.addEventListener("keyup", (e) => {
 
 async function main() {
     await init();
-    console.log("wasm loaded:", version());
 
     const app = new PIXI.Application();
     await app.init({
@@ -38,28 +31,21 @@ async function main() {
     });
     document.body.appendChild(app.canvas);
 
-    world.x = app.screen.width / 2;
-    world.y = app.screen.height / 2;
+    init_player(app.screen.width / 2, app.screen.height / 2);
+
+    // player buffer layout from Rust: [x, y, size] = 3 floats
+    const playerView = new Float32Array(get_memory().buffer, get_player_ptr(), 3);
 
     const player = new PIXI.Graphics();
-    player.circle(0, 0, PLAYER_RADIUS).fill({ color: 0x4fd8f2 });
+    player.circle(0, 0, playerView[2]).fill({ color: 0x4fd8f2 });
     app.stage.addChild(player);
 
     app.ticker.add(() => {
         const dt = Math.min(app.ticker.deltaMS / 1000, 0.05);
-
         const ax = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
         const ay = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
-        if (ax !== 0 || ay !== 0) {
-            const len = Math.hypot(ax, ay);
-            world.x += (ax / len) * PLAYER_SPEED * dt;
-            world.y += (ay / len) * PLAYER_SPEED * dt;
-        }
-
-        world.x = Math.max(PLAYER_RADIUS, Math.min(app.screen.width - PLAYER_RADIUS, world.x));
-        world.y = Math.max(PLAYER_RADIUS, Math.min(app.screen.height - PLAYER_RADIUS, world.y));
-
-        player.position.set(world.x, world.y);
+        step_player(dt, ax, ay);
+        player.position.set(playerView[0], playerView[1]);
     });
 }
 

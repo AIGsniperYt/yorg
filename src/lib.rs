@@ -1,6 +1,52 @@
-use wasm_bindgen::prelude::*;
+use std::sync::Mutex; // to make global variables safe because its single thread
+use wasm_bindgen::prelude::*; // to make the function callable from JS
+
+// set up alias constants so we dont remember numbers when indexing
+const X: usize = 0;
+const Y: usize = 1;
+const SIZE: usize = 2;
+
+// make a new global mutable safe static for the player
+// this can be accessed everywhere 
+static PLAYER: Mutex<[f32; 3]> = Mutex::new([0.0, 0.0, 16.0]);
+// mutex = mutable exclusive (to one thread only - which wasm IS)
+
+
+// we need a rust side api to init the player from js
+#[wasm_bindgen]
+pub fn init_player(x: f32, y: f32) {
+    // attempts to make a mutable borrow which can only be accessed
+    // PLAYER is static, so this doesnt move or clone it
+    // player_state is a MutexGuard - a key to unlock the data there
+    let mut player_state = PLAYER.lock().unwrap(); // unwrap = panic if access denied because other code is using it
+
+    player_state[X] = x;
+    player_state[Y] = y;
+    player_state[SIZE] = 16.0;
+}
+
+// now a rust side api to step update the player from js
+#[wasm_bindgen]
+pub fn step_player(dt: f32, ax: f32, ay: f32) {
+    let mut player_state = PLAYER.lock().unwrap(); // same as above
+    const SPEED: f32 = 240.0; // how fast the player moves pixels/s
+
+    // a = acceleration
+    player_state[X] += ax * SPEED * dt;
+    player_state[Y] += ay * SPEED * dt;
+}
+
+// hand over the raw memory as WASM memory object to js 
+// for 0 copy fast access to the player state and debugging!
+// NOTE: cannot be named `memory` - the wasm binary already exports its own
+// linear memory under that name, so it would be a duplicate and the build fails
+#[wasm_bindgen]
+pub fn get_memory() -> wasm_bindgen::JsValue {
+    wasm_bindgen::memory()
+}
 
 #[wasm_bindgen]
-pub fn version() -> String {
-    String::from("0.1.0")
+pub fn get_player_ptr() -> *const f32 { // remember, our player mutex stores f32!
+    let player_state = PLAYER.lock().unwrap(); // same as above
+    player_state.as_ptr() // returns the pointer location so JS can direct access
 }
