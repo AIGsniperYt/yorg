@@ -1,5 +1,13 @@
 # Project Architecture & Developer Documentation
 
+## Game Vision
+
+A **tower-defense × Factorio-style factory game**, hand-coded from scratch in Rust (compiled to WASM). Build the factory, fortify it, and survive the waves — with the loop, depth, and tuning of a real game, not a tech demo.
+
+The long-form aim: **its own lore and world**, positioned as a sibling of **Equilibrium** — an extension or sequel's sandbox cousin rather than a standalone mini-game. Same universe energy, factory gameplay. That's the eventual destination; this repo is where the factory half is being built first.
+
+Hand-rolled means hand-rolled: no off-the-shelf engine glue for the simulation. The whole performance core is written in Rust by me, because the scale (thousands of live resource packets, routing entities, defenders) only runs smooth in WASM.
+
 ## Overview
 
 This project is a high-performance, web-based factory-building and grid-defense simulation inspired by games like *Yorg.io* (and *Factorio*, but less sp). The core game loop combines real-time resource extraction, dynamic conveyor and beam transport routing, automated processing, and periodic wave-defense survival mechanics.
