@@ -2,7 +2,7 @@
 
 ## Game Vision
 
-A **tower-defense × Factorio-style factory game**, hand-coded from scratch in Rust (compiled to WASM). Build the factory, fortify it, and survive the waves — with the loop, depth, and tuning of a real game, not a tech demo.
+A **factory game × tower defense**, hand-coded from scratch in Rust (compiled to WASM). Build the factory, fortify it, and survive the waves — with the loop, depth, and tuning of a real game, not a tech demo.
 
 The long-form aim: **its own lore and world**, positioned as a sibling of **Equilibrium** — an extension or sequel's sandbox cousin rather than a standalone mini-game. Same universe energy, factory gameplay. That's the eventual destination; this repo is where the factory half is being built first.
 
